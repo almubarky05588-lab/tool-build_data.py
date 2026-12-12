@@ -234,7 +234,7 @@ class _OpeningBody extends StatelessWidget {
       }
       final cx = g.cx * w, cy = g.cy * h, rad = g.r * w;
       final lineH = _pitch * h;
-      final fs = lineH / 1.42;
+      final fs = lineH / 1.8;
       final lines = page.lines.where((l) => l.type != LineType.header).toList();
       final kids = <Widget>[
         Positioned.fill(child: Image.asset('assets/mushaf/opening_${page.number}.webp', fit: BoxFit.fill)),
@@ -254,7 +254,7 @@ class _OpeningBody extends StatelessWidget {
         final line = lines[i];
         final y = _centers[i] * h;
         final dy = (y - cy).abs() + lineH * 0.45;
-        final chord = 2 * math.sqrt(math.max(0, rad * rad - dy * dy)) * 0.9;
+        final chord = 2 * math.sqrt(math.max(0, rad * rad - dy * dy)) * 0.95;
         final Widget content = line.type == LineType.basmala
             ? FittedBox(
                 fit: BoxFit.scaleDown,

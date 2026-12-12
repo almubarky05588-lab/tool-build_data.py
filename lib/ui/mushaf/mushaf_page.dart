@@ -371,7 +371,9 @@ class _TextLine extends StatelessWidget {
       ));
     }
 
-    final overflow = natural > width;
+    // السطر المتوسط تُضاف بين كلماته فراغات ثابتة، فتُحسب في العرض أيضًا
+    final gaps = centered ? fs * 0.28 * math.max(0, line.words.length - 1) : 0.0;
+    final overflow = natural + gaps > width;
     final full = !centered && !overflow && natural > width * 0.8;
     Widget row = Row(
       textDirection: TextDirection.rtl,

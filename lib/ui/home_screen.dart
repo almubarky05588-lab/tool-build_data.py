@@ -4,6 +4,7 @@ import '../core/arabic.dart';
 import '../core/theme.dart';
 import '../data/quran_repository.dart';
 import '../state/app_state.dart';
+import 'extras_screens.dart';
 import 'index_screen.dart';
 import 'mushaf/mutashabih_sheet.dart';
 import 'widgets/logo.dart';
@@ -193,6 +194,26 @@ class HomeScreen extends StatelessWidget {
                 color: c.group(0),
                 onTap: () => Navigator.of(context)
                     .push(MaterialPageRoute(builder: (_) => const IndexScreen(initialTab: 2))),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _Quick(
+                icon: Icons.style_rounded,
+                label: 'بطاقات السور',
+                color: c.gold,
+                onTap: () => Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => const ExtrasIndexScreen())),
+              ),
+              const SizedBox(width: 10),
+              _Quick(
+                icon: Icons.compare_arrows_rounded,
+                label: 'متشابهات السورة',
+                color: c.group(3),
+                onTap: () => Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => const ExtrasIndexScreen(initialTab: 1))),
               ),
             ],
           ),

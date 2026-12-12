@@ -33,6 +33,9 @@ flutter:
     # زخارف مصحف المدينة من الطبعة الرسمية (tool/extract_mushaf_art.py)
     - assets/mushaf/
     - assets/mushaf/surah/
+    # ملحقات العميل: بطاقات السور، ومتشابهات السورة مع نفسها
+    - assets/cards/
+    - assets/same_surah/
 
   # خطوط الواجهة (رخصة OFL) — يجلبها السكربت نفسه من google/fonts
   fonts:

@@ -9,6 +9,7 @@ import '../../data/page_fonts.dart';
 import '../../data/quran_repository.dart';
 import '../../state/app_state.dart';
 import 'mushaf_frame.dart';
+import '../extras_screens.dart';
 
 /// عرض صفحة واحدة من المصحف بأسطرها الخمسة عشر كما في المطبوع،
 /// مع تلوين مواضع التشابه أو علاماتها في الهامش.
@@ -111,14 +112,24 @@ class _PageBody extends StatelessWidget {
         case LineType.header:
           if (framed && MushafFrame.hasBanner(line.surah)) {
             // ترويسة السورة من الطبعة الرسمية بعرض السطر كاملًا
-            rows.add(SizedBox(
-              height: lineH,
-              width: width,
-              child: MushafFrame.art(MushafFrame.banner(line.surah), dark: state.dark),
+            final sNo = line.surah;
+            rows.add(GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Extras.showSurahExtras(context, sNo),
+              child: SizedBox(
+                height: lineH,
+                width: width,
+                child: MushafFrame.art(MushafFrame.banner(line.surah), dark: state.dark),
+              ),
             ));
             continue;
           }
-          content = _SurahHeader(name: repo.surah(line.surah).name, height: lineH, fs: fs);
+          final sNo = line.surah;
+          content = GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Extras.showSurahExtras(context, sNo),
+            child: _SurahHeader(name: repo.surah(line.surah).name, height: lineH, fs: fs),
+          );
         case LineType.basmala:
           content = Center(
             child: FittedBox(

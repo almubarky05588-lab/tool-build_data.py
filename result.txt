@@ -1,0 +1,6 @@
+200 249467 audio/mpeg https://everyayah.com/data/Ghamadi_40kbps/002255.mp3
+200 280496 audio/mpeg https://everyayah.com/data/Ibrahim_Akhdar_32kbps/002255.mp3
+404 678 text/html https://everyayah.com/data/Ibrahim_Akhdar_64kbps/002255.mp3
+200 31475 audio/mpeg https://everyayah.com/data/Ghamadi_40kbps/114006.mp3
+200 33248 audio/mpeg https://everyayah.com/data/Ibrahim_Akhdar_32kbps/114006.mp3
+200 27426 audio/mpeg https://everyayah.com/data/Ghamadi_40kbps/001001.mp3

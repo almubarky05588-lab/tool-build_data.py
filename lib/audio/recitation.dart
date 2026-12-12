@@ -34,6 +34,7 @@ class Recitation extends ChangeNotifier {
 
   final AudioPlayer _player = AudioPlayer();
   StreamSubscription<PlayerState>? _sub;
+  StreamSubscription<int?>? _idxSub;
   AppState? _app;
 
   Reciter reciter = reciters.first;
@@ -41,10 +42,13 @@ class Recitation extends ChangeNotifier {
   /// عدد مرات تكرار كل آية (للحفظ).
   int repeat = 1;
 
+  /// قائمة التشغيل الحالية: آيات سورة واحدة متتالية (مع البسملة والتكرار)،
+  /// تُحمَّل مسبقًا فتنتقل الآيات بلا توقف ولا علامة تحميل.
+  List<({int s, int a, bool basmala})> _items = const [];
+
   int? surah;
   int? ayah;
-  bool _basmala = false; // نقرأ البسملة قبل أول آية من السورة
-  int _done = 0; // مرات قراءة الآية الحالية
+  bool _basmala = false;
   bool playing = false;
   bool loading = false;
   String? error;
@@ -59,6 +63,7 @@ class Recitation extends ChangeNotifier {
     reciter = reciters.firstWhere((r) => r.id == id, orElse: () => reciters.first);
     repeat = (p.getInt(_kRepeat) ?? 1).clamp(1, 10);
     _sub ??= _player.playerStateStream.listen(_onState);
+    _idxSub ??= _player.currentIndexStream.listen(_onIndex);
     // التلاوة تستمر عند الخروج من التطبيق أو قفل الشاشة
     try {
       final session = await AudioSession.instance;
@@ -70,22 +75,48 @@ class Recitation extends ChangeNotifier {
     reciter = r;
     (await SharedPreferences.getInstance()).setString(_kReciter, r.id);
     notifyListeners();
-    if (active) await _load();
+    if (active && ayah != null) await playFrom(surah!, ayah!);
   }
 
   Future<void> setRepeat(int n) async {
     repeat = n.clamp(1, 10);
     (await SharedPreferences.getInstance()).setInt(_kRepeat, repeat);
     notifyListeners();
+    if (active && ayah != null) await playFrom(surah!, ayah!);
   }
 
-  /// يبدأ من آية معيّنة.
+  /// يبدأ من آية معيّنة ويكمل حتى آخر المصحف.
   Future<void> playFrom(int s, int a) async {
+    final n = QuranRepository.instance.surah(s).ayahs;
+    final items = <({int s, int a, bool basmala})>[
+      if (a == 1 && s != 1 && s != 9) (s: s, a: 1, basmala: true),
+      for (var i = a; i <= n; i++)
+        for (var k = 0; k < repeat; k++) (s: s, a: i, basmala: false),
+    ];
+    _items = items;
     surah = s;
     ayah = a;
-    _done = 0;
-    _basmala = a == 1 && s != 1 && s != 9;
-    await _load();
+    _basmala = items.first.basmala;
+    error = null;
+    loading = true;
+    notifyListeners();
+    _followPage();
+    try {
+      await _player.setAudioSources(
+        [
+          for (final it in items)
+            AudioSource.uri(Uri.parse(it.basmala ? reciter.url(1, 1) : reciter.url(it.s, it.a))),
+        ],
+        initialIndex: 0,
+        preload: true,
+      );
+      unawaited(_player.play());
+    } catch (e) {
+      error = 'تعذّر تشغيل التلاوة — تأكد من الاتصال بالإنترنت';
+      playing = false;
+      loading = false;
+      notifyListeners();
+    }
   }
 
   /// يبدأ من أول آية في الصفحة.
@@ -112,6 +143,7 @@ class Recitation extends ChangeNotifier {
     await _player.stop();
     surah = null;
     ayah = null;
+    _items = const [];
     playing = false;
     loading = false;
     _app?.setAudioAyah(null);
@@ -120,70 +152,51 @@ class Recitation extends ChangeNotifier {
 
   Future<void> next() async {
     if (!active) return;
-    _done = 0;
-    _advance();
-    await _load();
+    final i = _player.currentIndex ?? 0;
+    for (var j = i + 1; j < _items.length; j++) {
+      if (_items[j].a != _items[i].a || _items[j].basmala != _items[i].basmala) {
+        await _player.seek(Duration.zero, index: j);
+        return;
+      }
+    }
+    if (surah! < 114) await playFrom(surah! + 1, 1);
   }
 
   Future<void> previous() async {
     if (!active) return;
-    _done = 0;
-    final s = surah!, a = ayah!;
-    if (a > 1) {
-      ayah = a - 1;
-    } else if (s > 1) {
-      surah = s - 1;
-      ayah = QuranRepository.instance.surah(s - 1).ayahs;
+    final i = _player.currentIndex ?? 0;
+    // أول تكرار للآية السابقة
+    final cur = _items[i];
+    var j = i;
+    while (j > 0 && _items[j - 1].a == cur.a && !_items[j - 1].basmala) {
+      j--;
     }
-    _basmala = false;
-    await _load();
+    if (j > 0) {
+      final prevA = _items[j - 1];
+      var k = j - 1;
+      while (k > 0 && _items[k - 1].a == prevA.a && _items[k - 1].basmala == prevA.basmala) {
+        k--;
+      }
+      await _player.seek(Duration.zero, index: k);
+    } else if (surah! > 1) {
+      await playFrom(surah! - 1, QuranRepository.instance.surah(surah! - 1).ayahs);
+    }
   }
 
-  /// ينتقل للآية التالية. يرجع false عند نهاية المصحف.
-  bool _advance() {
-    if (_basmala) {
-      _basmala = false;
-      return true;
-    }
-    final repo = QuranRepository.instance;
-    final s = surah!, a = ayah!;
-    if (a < repo.surah(s).ayahs) {
-      ayah = a + 1;
-      return true;
-    }
-    if (s < 114) {
-      surah = s + 1;
-      ayah = 1;
-      _basmala = surah != 9;
-      return true;
-    }
-    return false;
-  }
-
-  Future<void> _load() async {
-    final s = surah, a = ayah;
-    if (s == null || a == null) return;
-    loading = true;
-    error = null;
-    notifyListeners();
+  void _onIndex(int? i) {
+    if (i == null || i >= _items.length || !active) return;
+    final it = _items[i];
+    surah = it.s;
+    ayah = it.a;
+    _basmala = it.basmala;
     _followPage();
-    try {
-      // البسملة قبل السور: تلاوة الآية الأولى من الفاتحة
-      final url = _basmala ? reciter.url(1, 1) : reciter.url(s, a);
-      await _player.setUrl(url);
-      unawaited(_player.play());
-    } catch (e) {
-      error = 'تعذّر تشغيل التلاوة — تأكد من الاتصال بالإنترنت';
-      playing = false;
-      loading = false;
-      notifyListeners();
-    }
+    notifyListeners();
   }
 
   void _followPage() {
     final app = _app;
-    final key = _basmala ? '$surah:1' : '$surah:$ayah';
-    if (app == null) return;
+    if (app == null || surah == null) return;
+    final key = '$surah:$ayah';
     app.setAudioAyah(_basmala ? null : key);
     final page = QuranRepository.instance.pageOfAyah(key);
     if (page != app.currentPage) app.openPage(page, focus: app.focusAyah);
@@ -191,19 +204,14 @@ class Recitation extends ChangeNotifier {
 
   void _onState(PlayerState st) {
     playing = st.playing;
-    loading = st.processingState == ProcessingState.loading || st.processingState == ProcessingState.buffering;
+    loading = st.processingState == ProcessingState.loading;
     if (st.processingState == ProcessingState.completed && active) {
-      if (!_basmala) _done++;
-      if (!_basmala && _done < repeat) {
-        _player.seek(Duration.zero);
-        _player.play();
+      // نهاية السورة: ننتقل للسورة التالية
+      final s = surah!;
+      if (s < 114) {
+        playFrom(s + 1, 1);
       } else {
-        _done = 0;
-        if (_advance()) {
-          _load();
-        } else {
-          stop();
-        }
+        stop();
       }
     }
     notifyListeners();

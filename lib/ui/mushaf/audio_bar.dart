@@ -247,17 +247,11 @@ class AudioBar extends StatelessWidget {
                 icon: const Icon(Icons.skip_next_rounded, color: Colors.white),
                 tooltip: 'الآية السابقة',
               ),
-              rec.loading
-                  ? const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: SizedBox(
-                          width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white)),
-                    )
-                  : IconButton(
-                      onPressed: rec.toggle,
-                      icon: Icon(rec.playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                          color: Colors.white, size: 30),
-                    ),
+              IconButton(
+                onPressed: rec.toggle,
+                icon: Icon(rec.playing || rec.loading ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    color: Colors.white, size: 30),
+              ),
               IconButton(
                 onPressed: rec.next,
                 icon: const Icon(Icons.skip_previous_rounded, color: Colors.white),

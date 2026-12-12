@@ -245,6 +245,13 @@ class _PageFrame extends StatelessWidget {
     final c = AppColorsScope.of(context);
     final repo = QuranRepository.instance;
     final st = AppScope.of(context);
+    if (MushafFrame.enabled(st) && pageNo <= 2) {
+      // الفاتحة وأول البقرة: الصفحة نفسها مزخرفة بالكامل
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: MushafPage(pageNo: pageNo, onWordTap: onWordTap, onMarkerTap: onMarkerTap),
+      );
+    }
     if (MushafFrame.enabled(st)) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6),

@@ -58,6 +58,16 @@ class _MushafPageState extends State<MushafPage> {
             snap.connectionState != ConnectionState.done) {
           return const SizedBox.expand();
         }
+        if (widget.pageNo <= 2 && MushafFrame.enabled(AppScope.of(context))) {
+          // الفاتحة وأول البقرة بزخرفة طبعة المجمع ونصّنا داخل الدائرة
+          return AppColorsScope(
+            colors: AppColors.light,
+            child: _OpeningBody(
+              page: QuranRepository.instance.page(widget.pageNo),
+              onWordTap: widget.onWordTap,
+            ),
+          );
+        }
         return LayoutBuilder(
           builder: (context, cons) => _PageBody(
             page: QuranRepository.instance.page(widget.pageNo),
@@ -191,6 +201,93 @@ class _PageBody extends StatelessWidget {
       mainAxisAlignment: shortPage ? MainAxisAlignment.center : MainAxisAlignment.start,
       children: rows,
     );
+  }
+}
+
+/// الصفحتان الأولى والثانية: زخرفة طبعة المجمع (١٤٤١هـ) كاملة، والنص داخل الدائرة
+/// بخط الصفحة نفسه وفي مواضع أسطر المطبوع (assets/mushaf/opening_N.webp).
+class _OpeningBody extends StatelessWidget {
+  final QPage page;
+  final void Function(QWord) onWordTap;
+  const _OpeningBody({required this.page, required this.onWordTap});
+
+  // من tool: مركز الدائرة ونصف قطرها (نسبة من العرض) ومراكز الأسطر السبعة (نسبة من الارتفاع)
+  static const _geo = {
+    1: (aspect: 0.61179, cx: 0.38631, cy: 0.50408, r: 0.27781),
+    2: (aspect: 0.60986, cx: 0.61515, cy: 0.50483, r: 0.28271),
+  };
+  static const _centers = [0.3879, 0.4273, 0.4673, 0.5065, 0.5430, 0.5852, 0.6223];
+  static const _pitch = 0.03906;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final c = AppColorsScope.of(context);
+    final g = _geo[page.number]!;
+    final family = PageFonts.family(page.number);
+    return LayoutBuilder(builder: (context, cons) {
+      var w = cons.maxWidth;
+      var h = w / g.aspect;
+      if (h > cons.maxHeight) {
+        h = cons.maxHeight;
+        w = h * g.aspect;
+      }
+      final cx = g.cx * w, cy = g.cy * h, rad = g.r * w;
+      final lineH = _pitch * h;
+      final fs = lineH / 1.42;
+      final lines = page.lines.where((l) => l.type != LineType.header).toList();
+      final kids = <Widget>[
+        Positioned.fill(child: Image.asset('assets/mushaf/opening_${page.number}.webp', fit: BoxFit.fill)),
+        // ترويسة السورة المطبوعة فوق الدائرة: تفتح بطاقة السورة وملحقاتها
+        Positioned(
+          left: cx - rad,
+          width: rad * 2,
+          top: cy - rad - h * 0.105,
+          height: h * 0.07,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Extras.showSurahExtras(context, page.number),
+          ),
+        ),
+      ];
+      for (var i = 0; i < lines.length && i < _centers.length; i++) {
+        final line = lines[i];
+        final y = _centers[i] * h;
+        final dy = (y - cy).abs() + lineH * 0.45;
+        final chord = 2 * math.sqrt(math.max(0, rad * rad - dy * dy)) * 0.9;
+        final Widget content = line.type == LineType.basmala
+            ? FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  line.glyphs,
+                  textDirection: TextDirection.rtl,
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(fontFamily: PageFonts.bsmlFamily, fontSize: fs * 1.05, color: c.ink, height: 1.2),
+                ),
+              )
+            : _TextLine(
+                line: line,
+                family: family,
+                fs: fs,
+                lineH: lineH,
+                width: chord,
+                centered: true,
+                showColor: state.mode != HighlightMode.margin,
+                markerColor: MushafFrame.markerColor,
+                diffOnly: state.diffOnly,
+                focusAyah: state.focusAyah,
+                onWordTap: onWordTap,
+              );
+        kids.add(Positioned(
+          left: cx - chord / 2,
+          width: chord,
+          top: y - lineH / 2,
+          height: lineH,
+          child: Center(child: content),
+        ));
+      }
+      return Center(child: SizedBox(width: w, height: h, child: Stack(children: kids)));
+    });
   }
 }
 

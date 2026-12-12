@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'audio/recitation.dart';
 import 'core/theme.dart';
 import 'data/page_fonts.dart';
 import 'data/quran_repository.dart';
@@ -35,6 +36,7 @@ class _AlBayanAppState extends State<AlBayanApp> {
       Future<void>.delayed(const Duration(milliseconds: 2600)),
     ]);
     await PageFonts.ensure(_state.lastPage);
+    await Recitation.instance.init(_state);
   }
 
   @override

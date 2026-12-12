@@ -44,6 +44,15 @@ class AppState extends ChangeNotifier {
 
   ReturnPoint? returnPoint;
 
+  /// الآية التي تُتلى الآن (تُبرز في الصفحة).
+  String? audioAyah;
+
+  void setAudioAyah(String? key) {
+    if (audioAyah == key) return;
+    audioAyah = key;
+    notifyListeners();
+  }
+
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
     _prefs = p;

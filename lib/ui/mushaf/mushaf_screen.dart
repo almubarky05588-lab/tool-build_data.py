@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/arabic.dart';
 import '../../core/theme.dart';
 import '../widgets/ornament.dart';
+import 'audio_bar.dart';
 import 'curl_view.dart';
 import 'mushaf_frame.dart';
 import '../../data/models.dart';
@@ -122,6 +123,8 @@ class _MushafScreenState extends State<MushafScreen> {
                       ],
                     ),
                   ),
+                  ListenButton(page: page),
+                  const SizedBox(width: 6),
                   _RoundButton(
                     icon: state.isBookmarked(page)
                         ? Icons.bookmark_rounded
@@ -218,6 +221,8 @@ class _MushafScreenState extends State<MushafScreen> {
                 ],
               ),
             ),
+            // ------------------------------------------------ التلاوة
+            const AudioBar(),
             // ------------------------------------------------ الأسفل
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),

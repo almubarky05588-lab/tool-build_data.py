@@ -168,7 +168,7 @@ class _PageBody extends StatelessWidget {
             showColor: showColor,
             markerColor: framed && !state.dark ? MushafFrame.markerColor : null,
             diffOnly: state.diffOnly,
-            focusAyah: state.focusAyah,
+            focusAyah: state.audioAyah ?? state.focusAyah,
             onWordTap: onWordTap,
           );
       }
@@ -275,7 +275,7 @@ class _OpeningBody extends StatelessWidget {
                 showColor: state.mode != HighlightMode.margin,
                 markerColor: MushafFrame.markerColor,
                 diffOnly: state.diffOnly,
-                focusAyah: state.focusAyah,
+                focusAyah: state.audioAyah ?? state.focusAyah,
                 onWordTap: onWordTap,
               );
         kids.add(Positioned(

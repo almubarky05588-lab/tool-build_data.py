@@ -1,0 +1,20 @@
+Title:           مصحف المدينة النبوية برواية حفص عن عاصم - الحجم العادي الأخضر - طبعة ١٤٤١هـ - جودة عالية
+Keywords:        مصحف المدينة النبوية ١٤٤١هـ
+Creator:         مجمع الملك فهد لطباعة المصحف الشريف
+Producer:        benomaire
+CreationDate:    Tue Jul 28 02:43:54 2020 UTC
+ModDate:         Tue Jul 28 02:43:54 2020 UTC
+Custom Metadata: no
+Metadata Stream: yes
+Tagged:          no
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           640
+Encrypted:       no
+Page size:       1913 x 2735 pts
+Page rot:        0
+File size:       487896486 bytes
+Optimized:       yes
+PDF version:     1.4

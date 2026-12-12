@@ -17,6 +17,7 @@ dependencies:
   url_launcher: ^6.3.0
   # التلاوة الصوتية آية آية
   just_audio: ^0.10.4
+  audio_session: ^0.2.2
 
 dev_dependencies:
   flutter_test:

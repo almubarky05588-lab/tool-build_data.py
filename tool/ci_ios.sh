@@ -95,6 +95,10 @@ pset() {
 pset CFBundleDisplayName string "البيان"
 pset CFBundleDevelopmentRegion string "ar"
 pset ITSAppUsesNonExemptEncryption bool false
+# التلاوة في الخلفية
+/usr/libexec/PlistBuddy -c "Delete :UIBackgroundModes" "$P" 2>/dev/null || true
+/usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" "$P"
+/usr/libexec/PlistBuddy -c "Add :UIBackgroundModes:0 string audio" "$P"
 /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$P"
 
 BUILD=$(( 100 + ${GITHUB_RUN_NUMBER:-1} ))

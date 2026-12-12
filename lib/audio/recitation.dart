@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -58,6 +59,11 @@ class Recitation extends ChangeNotifier {
     reciter = reciters.firstWhere((r) => r.id == id, orElse: () => reciters.first);
     repeat = (p.getInt(_kRepeat) ?? 1).clamp(1, 10);
     _sub ??= _player.playerStateStream.listen(_onState);
+    // التلاوة تستمر عند الخروج من التطبيق أو قفل الشاشة
+    try {
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration.speech());
+    } catch (_) {}
   }
 
   Future<void> setReciter(Reciter r) async {

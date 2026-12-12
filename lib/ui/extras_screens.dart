@@ -218,7 +218,6 @@ class _SurahCardScreenState extends State<SurahCardScreen> {
           Expanded(
             child: PageView.builder(
               controller: _ctrl,
-              reverse: true,
               itemCount: 114,
               onPageChanged: (i) => setState(() => _surah = i + 1),
               itemBuilder: (_, i) => _ZoomPage(asset: Extras.card(i + 1)),
@@ -251,7 +250,6 @@ class SameSurahScreen extends StatelessWidget {
         children: [
           Expanded(
             child: PageView.builder(
-              reverse: true,
               itemCount: section.pages,
               itemBuilder: (_, i) => _ZoomPage(asset: section.page(section.from + i)),
             ),

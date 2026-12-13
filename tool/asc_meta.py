@@ -105,26 +105,30 @@ else:
 print("✅ بيانات المراجعة")
 
 # لقطات الشاشة 6.9" (1290×2796)
-files = sorted(glob.glob(os.path.join(os.path.dirname(__file__), "..", "store", "screens", "*.png")))
-sets = call("GET", f"/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")["data"]
-ss = next((s for s in sets if s["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)
-if ss:
-    for old in call("GET", f"/appScreenshotSets/{ss['id']}/appScreenshots")["data"]:
-        call("DELETE", f"/appScreenshots/{old['id']}", fatal=False)
-else:
-    ss = call("POST", "/appScreenshotSets", {"data": {"type": "appScreenshotSets",
-         "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
-         "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"]}}}}})["data"]
-for f in files:
-    data = open(f, "rb").read()
-    sh = call("POST", "/appScreenshots", {"data": {"type": "appScreenshots",
-         "attributes": {"fileName": os.path.basename(f), "fileSize": len(data)},
-         "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": ss["id"]}}}}})["data"]
-    for op in sh["attributes"]["uploadOperations"]:
-        part = data[op["offset"]:op["offset"] + op["length"]]
-        req = urllib.request.Request(op["url"], data=part, method=op["method"],
-                                     headers={h["name"]: h["value"] for h in op["requestHeaders"]})
-        urllib.request.urlopen(req).read()
-    call("PATCH", f"/appScreenshots/{sh['id']}", {"data": {"type": "appScreenshots", "id": sh["id"],
-         "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
-    print("✅ لقطة", os.path.basename(f))
+def upload(folder, kind):
+  files = sorted(glob.glob(os.path.join(os.path.dirname(__file__), "..", "store", folder, "*.png")))
+  sets = call("GET", f"/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")["data"]
+  ss = next((s for s in sets if s["attributes"]["screenshotDisplayType"] == kind), None)
+  if ss:
+      for old in call("GET", f"/appScreenshotSets/{ss['id']}/appScreenshots")["data"]:
+          call("DELETE", f"/appScreenshots/{old['id']}", fatal=False)
+  else:
+      ss = call("POST", "/appScreenshotSets", {"data": {"type": "appScreenshotSets",
+           "attributes": {"screenshotDisplayType": kind},
+           "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"]}}}}})["data"]
+  for f in files:
+      data = open(f, "rb").read()
+      sh = call("POST", "/appScreenshots", {"data": {"type": "appScreenshots",
+           "attributes": {"fileName": os.path.basename(f), "fileSize": len(data)},
+           "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": ss["id"]}}}}})["data"]
+      for op in sh["attributes"]["uploadOperations"]:
+          part = data[op["offset"]:op["offset"] + op["length"]]
+          req = urllib.request.Request(op["url"], data=part, method=op["method"],
+                                       headers={h["name"]: h["value"] for h in op["requestHeaders"]})
+          urllib.request.urlopen(req).read()
+      call("PATCH", f"/appScreenshots/{sh['id']}", {"data": {"type": "appScreenshots", "id": sh["id"],
+           "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+      print("✅ لقطة", os.path.basename(f))
+
+upload("screens", "APP_IPHONE_67")
+upload("ipad", "APP_IPAD_PRO_3GEN_129")

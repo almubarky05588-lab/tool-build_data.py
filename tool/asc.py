@@ -46,7 +46,7 @@ def call(method: str, path: str, body=None, fatal: bool = True):
                 print(f"⚠️ {method} {path} → {e.code}، إعادة المحاولة…")
                 time.sleep(10 * (attempt + 1))
                 continue
-            print(f"❌ {method} {path} → {e.code}\n{e.read().decode()[:800]}")
+            print(f"❌ {method} {path} → {e.code}\n{e.read().decode()[:4000]}")
             if not fatal:
                 raise RuntimeError(e.code) from e
             sys.exit(1)

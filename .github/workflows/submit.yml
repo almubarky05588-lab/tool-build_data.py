@@ -25,4 +25,7 @@ jobs:
           KID=$(printf '%s' "${KID:-$D_KID}" | tr -d '[:space:]'); [ -n "$KID" ] || KID=$D_KID
           ISS=$(printf '%s' "${ISS:-$D_ISS}" | tr -d '[:space:]'); [ -n "$ISS" ] || ISS=$D_ISS
           printf '%s\n' "$KEY" > key.p8
-          ASC_KEY_PATH=key.p8 ASC_KEY_ID=$KID ASC_ISSUER=$ISS python3 tool/asc_submit.py
+          export ASC_KEY_PATH=key.p8 ASC_KEY_ID=$KID ASC_ISSUER=$ISS
+          if [ "$MODE" = "meta" ] || [ "$MODE" = "all" ]; then python3 tool/asc_meta.py; fi
+          if [ "$MODE" = "all" ]; then MODE=submit; fi
+          MODE=$MODE python3 tool/asc_submit.py

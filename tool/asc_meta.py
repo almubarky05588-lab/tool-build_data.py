@@ -91,6 +91,20 @@ try:
 except RuntimeError:
     pass
 
+# السعر: مجاني
+try:
+    pts = call("GET", f"/apps/{APP}/appPricePoints?filter[territory]=SAU&limit=200", fatal=False)["data"]
+    free = next(p for p in pts if float(p["attributes"]["customerPrice"]) == 0)
+    call("POST", "/appPriceSchedules", {"data": {"type": "appPriceSchedules", "relationships": {
+        "app": {"data": {"type": "apps", "id": APP}},
+        "baseTerritory": {"data": {"type": "territories", "id": "SAU"}},
+        "manualPrices": {"data": [{"type": "appPrices", "id": "${free}"}]}}},
+        "included": [{"type": "appPrices", "id": "${free}", "attributes": {"startDate": None},
+                      "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free["id"]}}}}]}, fatal=False)
+    print("✅ السعر: مجاني")
+except (RuntimeError, StopIteration) as e:
+    print("❌ السعر", e)
+
 # بيانات المراجعة
 rd = call("GET", f"/appStoreVersions/{vid}/appStoreReviewDetail", fatal=False)
 RA = {"contactFirstName": "Nabil", "contactLastName": "Almubarky", "contactPhone": "+966559796917",

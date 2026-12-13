@@ -56,17 +56,28 @@ for k, v in ar["attributes"].items():
         attrs[k] = False
     else:
         attrs[k] = "NONE"
-for _ in range(6):
+import json as _j, re as _re, urllib.error
+from asc import token, API
+for _ in range(12):
+    req = urllib.request.Request(API + f"/ageRatingDeclarations/{ar['id']}", method="PATCH",
+        data=_j.dumps({"data": {"type": "ageRatingDeclarations", "id": ar["id"], "attributes": attrs}}).encode(),
+        headers={"Authorization": f"Bearer {token()}", "Content-Type": "application/json"})
     try:
-        call("PATCH", f"/ageRatingDeclarations/{ar['id']}", {"data": {"type": "ageRatingDeclarations",
-             "id": ar["id"], "attributes": attrs}}, fatal=False)
-        print("✅ التصنيف العمري"); break
-    except RuntimeError:
-        # نحذف آخر حقل مشكوك فيه ونعيد (أسماء الحقول تتغير عند Apple)
-        bad = [k for k in attrs if k not in BOOLS and attrs[k] == "NONE" and ar["attributes"].get(k) is None]
-        if not bad:
-            sys.exit(1)
-        attrs.pop(bad[-1])
+        urllib.request.urlopen(req).read(); print("✅ التصنيف العمري"); break
+    except urllib.error.HTTPError as e:
+        body = e.read().decode()
+        errs = _j.loads(body).get("errors", [])
+        changed = False
+        for er in errs:
+            k = er.get("source", {}).get("pointer", "").split("/")[-1]
+            d = er.get("detail", "")
+            if k in attrs:
+                if "Expected a BOOLEAN" in d: attrs[k] = False
+                elif "Expected a STRING" in d or "Expected one of" in d: attrs[k] = "NONE"
+                else: attrs.pop(k)
+                changed = True
+        print("↻", [er.get("detail") for er in errs][:3])
+        if not changed: print(body[:600]); sys.exit(1)
 
 try:
     call("PATCH", f"/apps/{APP}", {"data": {"type": "apps", "id": APP,

@@ -45,7 +45,7 @@ for l in call("GET", f"/appInfos/{iid}/appInfoLocalizations")["data"]:
 print("✅ رابط الخصوصية")
 
 ar = call("GET", f"/appInfos/{iid}/ageRatingDeclaration")["data"]
-SKIP = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl"}
+SKIP = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl", "gracRatingClassificationNumber"}
 BOOLS = {"gamblingAndContests", "unrestrictedWebAccess", "lootBox", "messagingAndChat", "parentalControls",
          "ageAssurance", "userGeneratedContent", "advertising", "healthOrWellnessTopics", "gambling", "datingAndRelationships", "sharedLocation"}
 attrs = {}
@@ -71,6 +71,11 @@ for _ in range(12):
         for er in errs:
             k = er.get("source", {}).get("pointer", "").split("/")[-1]
             d = er.get("detail", "")
+            if k not in attrs:
+                for q in _re.findall(r"'(\w+)'", d):
+                    if q in attrs and ar["attributes"].get(q) is None:
+                        attrs.pop(q); changed = True; break
+                continue
             if k in attrs:
                 if "Expected a BOOLEAN" in d: attrs[k] = False
                 elif "Expected a STRING" in d or "Expected one of" in d: attrs[k] = "NONE"

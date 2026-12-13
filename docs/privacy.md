@@ -10,4 +10,4 @@
 
 للتواصل: napil_ksa1@hotmail.com
 
-© 2026 أسماء العبودي
+© 2026 Share Co.

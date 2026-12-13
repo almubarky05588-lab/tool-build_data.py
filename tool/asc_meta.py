@@ -24,7 +24,7 @@ ver = next(v for v in call("GET", f"/apps/{APP}/appStoreVersions?filter[platform
            if v["attributes"]["appStoreState"] == "PREPARE_FOR_SUBMISSION")
 vid = ver["id"]
 call("PATCH", f"/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid,
-     "attributes": {"copyright": "© 2026 أسماء العبودي", "releaseType": "AFTER_APPROVAL"}}})
+     "attributes": {"copyright": "© 2026 Share Co.", "releaseType": "AFTER_APPROVAL"}}})
 print("✅ حقوق النشر")
 loc = call("GET", f"/appStoreVersions/{vid}/appStoreVersionLocalizations")["data"][0]
 call("PATCH", f"/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations",

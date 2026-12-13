@@ -38,7 +38,8 @@ def call(method: str, path: str, body=None, fatal: bool = True):
     for attempt in range(5):
         try:
             with urllib.request.urlopen(req) as r:
-                return json.load(r)
+                raw = r.read()
+                return json.loads(raw) if raw else {}
         except urllib.error.HTTPError as e:
             # أخطاء خوادم Apple المؤقتة (5xx): نعيد المحاولة
             if e.code >= 500 and attempt < 4:

@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:albayan/core/theme.dart';
 import 'package:albayan/data/quran_repository.dart';
 import 'package:albayan/state/app_state.dart';
+import 'package:albayan/data/page_fonts.dart';
+import 'package:albayan/ui/extras_screens.dart';
 import 'package:albayan/ui/home_screen.dart';
 import 'package:albayan/ui/splash_screen.dart';
 
@@ -82,5 +84,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await _shot(tester, key, 'home');
+  });
+
+  testWidgets('بطاقة السورة', (tester) async {
+    await tester.runAsync(() async {
+      await QuranRepository.load();
+      await _font('Cairo', 'assets/fonts/ui/Cairo.ttf');
+      await _font('ArefRuqaa', 'assets/fonts/ui/ArefRuqaa-Bold.ttf');
+      await Extras.cardSizes();
+    });
+    tester.view.physicalSize = const Size(390 * 2, 1400 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final key = GlobalKey();
+    await tester.pumpWidget(_wrap(AppState(), key, const SurahCardScreen(surah: 5)));
+    await tester.pump();
+    await tester.runAsync(() async {
+      final ctx = key.currentContext!;
+      for (var k = 1; k <= 8; k++) {
+        await precacheImage(AssetImage(Extras.cardPart(5, k)), ctx);
+      }
+    });
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+    await _shot(tester, key, 'card');
+  });
+
+  testWidgets('متشابهات السورة مع نفسها', (tester) async {
+    late SameSurahSection section;
+    await tester.runAsync(() async {
+      await QuranRepository.load();
+      await _font('Cairo', 'assets/fonts/ui/Cairo.ttf');
+      await _font('ArefRuqaa', 'assets/fonts/ui/ArefRuqaa-Bold.ttf');
+      await Extras.groups();
+      section = (await Extras.sectionFor(2))!;
+      await PageFonts.ensureAll(List.generate(60, (i) => i + 1));
+    });
+    tester.view.physicalSize = const Size(390 * 2, 1400 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final key = GlobalKey();
+    await tester.pumpWidget(_wrap(AppState(), key, SameSurahScreen(section: section)));
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(tester.takeException(), isNull);
+    await _shot(tester, key, 'same_surah');
   });
 }

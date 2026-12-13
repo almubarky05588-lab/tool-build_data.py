@@ -22,6 +22,29 @@ subs = call("GET", f"/reviewSubmissions?filter[app]={APP}&limit=5")["data"]
 for s in subs:
     print(f"• إرسال مراجعة {s['id']}: {s['attributes'].get('state')}")
 
+for v in vers[:1]:
+    for loc in call("GET", f"/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]:
+        a = loc["attributes"]
+        print(f"• لغة {a['locale']}: وصف={bool(a.get('description'))} كلمات={bool(a.get('keywords'))} دعم={a.get('supportUrl')} تسويق={a.get('marketingUrl')}")
+        for ss in call("GET", f"/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")["data"]:
+            n = len(call("GET", f"/appScreenshotSets/{ss['id']}/appScreenshots")["data"])
+            print(f"   لقطات {ss['attributes']['screenshotDisplayType']}: {n}")
+    print("• حقوق:", v["attributes"].get("copyright"), "| الإصدار:", v["attributes"].get("releaseType"))
+    rd = call("GET", f"/appStoreVersions/{v['id']}/appStoreReviewDetail", fatal=False) if False else None
+infos = call("GET", f"/apps/{APP}/appInfos")["data"]
+for i in infos:
+    print("• appInfo:", i["attributes"].get("appStoreState"), "عمر:", i["attributes"].get("appStoreAgeRating"))
+    for l in call("GET", f"/appInfos/{i['id']}/appInfoLocalizations")["data"]:
+        a = l["attributes"]; print(f"   {a['locale']}: اسم={a.get('name')} خصوصية={a.get('privacyPolicyUrl')}")
+    cat = call("GET", f"/appInfos/{i['id']}/primaryCategory")["data"]
+    print("   تصنيف:", cat and cat["id"])
+try:
+    pr = call("GET", f"/apps/{APP}/appPriceSchedule", fatal=False)
+    print("• سعر: موجود")
+except RuntimeError:
+    print("• سعر: غير محدد")
+app = call("GET", f"/apps/{APP}")["data"]["attributes"]
+print("• لغة أساسية:", app.get("primaryLocale"), "| content rights:", app.get("contentRightsDeclaration"))
 if MODE != "submit":
     sys.exit(0)
 

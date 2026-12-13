@@ -1,0 +1,28 @@
+name: App Store Submit
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: status أو submit
+        default: status
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apple
+        env:
+          KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          KID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISS: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          pip install -q pyjwt cryptography
+          D_KID=$(grep -o 'DEFAULT_KEY_ID="[^"]*"' tool/ci_ios.sh | cut -d'"' -f2)
+          D_ISS=$(grep -o 'DEFAULT_ISSUER="[^"]*"' tool/ci_ios.sh | cut -d'"' -f2)
+          KID=$(printf '%s' "${KID:-$D_KID}" | tr -d '[:space:]'); [ -n "$KID" ] || KID=$D_KID
+          ISS=$(printf '%s' "${ISS:-$D_ISS}" | tr -d '[:space:]'); [ -n "$ISS" ] || ISS=$D_ISS
+          printf '%s\n' "$KEY" > key.p8
+          ASC_KEY_PATH=key.p8 ASC_KEY_ID=$KID ASC_ISSUER=$ISS python3 tool/asc_submit.py

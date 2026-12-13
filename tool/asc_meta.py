@@ -41,7 +41,7 @@ call("PATCH", f"/appInfos/{iid}", {"data": {"type": "appInfos", "id": iid, "rela
 print("✅ التصنيف")
 for l in call("GET", f"/appInfos/{iid}/appInfoLocalizations")["data"]:
     call("PATCH", f"/appInfoLocalizations/{l['id']}", {"data": {"type": "appInfoLocalizations", "id": l["id"],
-         "attributes": {"privacyPolicyUrl": BASE + "privacy.md", "subtitle": "مصحف المتشابهات"}}})
+         "attributes": {"privacyPolicyUrl": BASE + "privacy.md", "subtitle": None}}})
 print("✅ رابط الخصوصية")
 
 ar = call("GET", f"/appInfos/{iid}/ageRatingDeclaration")["data"]

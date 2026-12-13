@@ -47,7 +47,7 @@ print("✅ رابط الخصوصية")
 ar = call("GET", f"/appInfos/{iid}/ageRatingDeclaration")["data"]
 SKIP = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl"}
 BOOLS = {"gamblingAndContests", "unrestrictedWebAccess", "lootBox", "messagingAndChat", "parentalControls",
-         "ageAssurance", "userGeneratedContent", "advertising", "healthOrWellnessTopics", "gambling"}
+         "ageAssurance", "userGeneratedContent", "advertising", "healthOrWellnessTopics", "gambling", "datingAndRelationships", "sharedLocation"}
 attrs = {}
 for k, v in ar["attributes"].items():
     if k in SKIP:

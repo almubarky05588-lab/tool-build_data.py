@@ -166,7 +166,7 @@ class _GroupCard extends StatelessWidget {
                     child: Text(countPlaces(group.members.length),
                         style: cairo(11, weight: FontWeight.w600, color: color)),
                   ),
-                  Icon(Icons.chevron_left_rounded, color: c.sub, size: 20),
+                  Icon(Icons.chevron_right_rounded, color: c.sub, size: 20),
                 ],
               ),
               Text('يتشابه مع: ${others.join('، ')}',

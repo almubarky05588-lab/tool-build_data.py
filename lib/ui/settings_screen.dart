@@ -169,7 +169,7 @@ class _RateCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_left_rounded, color: c.sub),
+              Icon(Icons.chevron_right_rounded, color: c.sub),
             ],
           ),
         ),

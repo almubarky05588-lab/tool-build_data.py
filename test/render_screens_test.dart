@@ -56,6 +56,7 @@ void main() {
     await tester.runAsync(() async {
       await _font('Cairo', 'assets/fonts/ui/Cairo.ttf');
       await _font('ArefRuqaa', 'assets/fonts/ui/ArefRuqaa-Bold.ttf');
+      await _font('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
     });
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     tester.view.devicePixelRatio = 2;
@@ -72,6 +73,7 @@ void main() {
       await QuranRepository.load();
       await _font('Cairo', 'assets/fonts/ui/Cairo.ttf');
       await _font('ArefRuqaa', 'assets/fonts/ui/ArefRuqaa-Bold.ttf');
+      await _font('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
     });
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     tester.view.devicePixelRatio = 2;
@@ -91,6 +93,7 @@ void main() {
       await QuranRepository.load();
       await _font('Cairo', 'assets/fonts/ui/Cairo.ttf');
       await _font('ArefRuqaa', 'assets/fonts/ui/ArefRuqaa-Bold.ttf');
+      await _font('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
       await Extras.cardSizes();
     });
     tester.view.physicalSize = const Size(390 * 2, 1400 * 2);
@@ -116,6 +119,7 @@ void main() {
       await QuranRepository.load();
       await _font('Cairo', 'assets/fonts/ui/Cairo.ttf');
       await _font('ArefRuqaa', 'assets/fonts/ui/ArefRuqaa-Bold.ttf');
+      await _font('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
       await Extras.groups();
       section = (await Extras.sectionFor(2))!;
       await PageFonts.ensureAll(List.generate(60, (i) => i + 1));

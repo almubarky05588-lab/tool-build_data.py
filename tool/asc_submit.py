@@ -73,11 +73,12 @@ if not first_release:
             "id": loc["id"], "attributes": {"whatsNew": WHATS_NEW}}})
     print("✅ أُضيف «ما الجديد»")
 # إرسال المراجعة
-sub = next((s for s in subs if s["attributes"].get("state") == "READY_FOR_REVIEW"), None)
+sub = next((s for s in subs if s["attributes"].get("state") in ("READY_FOR_REVIEW", "UNRESOLVED_ISSUES")), None)
+resubmit = bool(sub and sub["attributes"].get("state") == "UNRESOLVED_ISSUES")
 if not sub:
     sub = call("POST", "/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
         "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]
-call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems",
+if not resubmit: call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems",
     "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}},
                       "appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
 call("PATCH", f"/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"],

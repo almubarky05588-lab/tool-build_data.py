@@ -21,7 +21,7 @@ KEYWORDS = "مصحف,متشابهات,قرآن,حفظ,مراجعة,تلاوة,م
 PROMO = "مصحف المدينة مع تلوين المتشابهات والتنقل بينها، وبطاقات السور، والتلاوة."
 
 ver = next(v for v in call("GET", f"/apps/{APP}/appStoreVersions?filter[platform]=IOS")["data"]
-           if v["attributes"]["appStoreState"] == "PREPARE_FOR_SUBMISSION")
+           if v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "REJECTED", "DEVELOPER_REJECTED", "METADATA_REJECTED"))
 vid = ver["id"]
 call("PATCH", f"/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid,
      "attributes": {"copyright": "© 2026 Share Co.", "releaseType": "AFTER_APPROVAL"}}})
@@ -33,7 +33,7 @@ call("PATCH", f"/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "a
 print("✅ الوصف والكلمات والدعم")
 
 info = next(i for i in call("GET", f"/apps/{APP}/appInfos")["data"]
-            if i["attributes"].get("appStoreState") == "PREPARE_FOR_SUBMISSION")
+            if i["attributes"].get("appStoreState") != "READY_FOR_SALE")
 iid = info["id"]
 call("PATCH", f"/appInfos/{iid}", {"data": {"type": "appInfos", "id": iid, "relationships": {
      "primaryCategory": {"data": {"type": "appCategories", "id": "REFERENCE"}},
@@ -109,7 +109,13 @@ except (RuntimeError, StopIteration) as e:
 rd = call("GET", f"/appStoreVersions/{vid}/appStoreReviewDetail", fatal=False)
 RA = {"contactFirstName": "Nabil", "contactLastName": "Almubarky", "contactPhone": "+966559796917",
       "contactEmail": "napil_ksa1@hotmail.com", "demoAccountRequired": False,
-      "notes": "التطبيق مصحف لا يتطلب تسجيل دخول. اضغط أي موضع ملوّن في المصحف لعرض المواضع المتشابهة."}
+      "notes": ("1. Screen recording: provided in the App Review reply (iPhone, latest iOS). No accounts, login, user-generated or paid content.\n"
+                "2. Purpose: a Quran (Mushaf) app for Arabic-speaking Muslims who memorize and review the Quran. It highlights 'mutashabihat' (similar, easily-confused verses) on each page and lets users jump between them and return. Also includes surah info cards, similar verses within each surah, and audio recitation.\n"
+                "3. No setup or login. Open the app > Mushaf > tap any colored word to see its similar verses. Tap a surah header for its card and similar-verses list. Tap the headphones icon to listen.\n"
+                "4. External services: audio recitations streamed from everyayah.com only. No analytics, ads, AI or authentication.\n"
+                "5. Works the same in all regions.\n"
+                "6. Quran text and fonts: King Fahd Glorious Quran Printing Complex (free for use). Surah cards and similar-verses lists are authored by the app owner (Asma Al-Abboudi). Recitations of Sheikh Ibrahim Al-Akhdar and Sheikh Saad Al-Ghamdi via everyayah.com.\n"
+                "7. Completely free, no In-App Purchases.")}
 if rd and rd.get("data"):
     call("PATCH", f"/appStoreReviewDetails/{rd['data']['id']}", {"data": {"type": "appStoreReviewDetails",
          "id": rd["data"]["id"], "attributes": RA}})

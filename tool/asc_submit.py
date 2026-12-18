@@ -21,14 +21,17 @@ for b in builds:
 subs = call("GET", f"/reviewSubmissions?filter[app]={APP}&limit=5")["data"]
 for s in subs:
     print(f"• إرسال مراجعة {s['id']}: {s['attributes'].get('state')}")
+    for it in call("GET", f"/reviewSubmissions/{s['id']}/items")["data"]:
+        print(f"• عنصر {it['id']}: {it['attributes'].get('state')}")
 
 for v in vers[:1]:
     for loc in call("GET", f"/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]:
         a = loc["attributes"]
         print(f"• لغة {a['locale']}: وصف={bool(a.get('description'))} كلمات={bool(a.get('keywords'))} دعم={a.get('supportUrl')} تسويق={a.get('marketingUrl')}")
         for ss in call("GET", f"/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")["data"]:
-            n = len(call("GET", f"/appScreenshotSets/{ss['id']}/appScreenshots")["data"])
-            print(f"   لقطات {ss['attributes']['screenshotDisplayType']}: {n}")
+            shots = call("GET", f"/appScreenshotSets/{ss['id']}/appScreenshots")["data"]
+            st = [x["attributes"].get("assetDeliveryState", {}).get("state") for x in shots]
+            print(f"• لقطات {ss['attributes']['screenshotDisplayType']}: {len(shots)} {st}")
     print("• حقوق:", v["attributes"].get("copyright"), "| الإصدار:", v["attributes"].get("releaseType"))
     rd = call("GET", f"/appStoreVersions/{v['id']}/appStoreReviewDetail", fatal=False) if False else None
 infos = call("GET", f"/apps/{APP}/appInfos")["data"]

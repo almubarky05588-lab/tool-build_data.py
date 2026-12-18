@@ -81,6 +81,12 @@ resubmit = bool(sub and sub["attributes"].get("state") == "UNRESOLVED_ISSUES")
 if not sub:
     sub = call("POST", "/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
         "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]
+if resubmit:
+    for it in call("GET", f"/reviewSubmissions/{sub['id']}/items")["data"]:
+        if it["attributes"].get("state") == "REJECTED":
+            call("PATCH", f"/reviewSubmissionItems/{it['id']}", {"data": {"type": "reviewSubmissionItems", "id": it["id"],
+                "attributes": {"resolved": True}}})
+            print("✅ عُلّم العنصر المرفوض كمحلول")
 if not resubmit: call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems",
     "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}},
                       "appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
